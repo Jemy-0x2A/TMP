@@ -43,28 +43,28 @@ def print_maze(
         bottom_line = f"{color}+{RESET}"
 
         for x in range(width):
-            cell = grid[y][x]
+            cell_value = grid[y][x]
 
             if (x, y) in logo:
-                body = f"{color}███{RESET}"
+                inside_cell = f"{color}███{RESET}"
             elif (x, y) == entry_pos:
-                body = f"{GREEN}███{RESET}"
+                inside_cell = f"{GREEN}███{RESET}"
             elif (x, y) == exit_pos:
-                body = f"{RED}███{RESET}"
+                inside_cell = f"{RED}███{RESET}"
             elif (x, y) in path:
-                body = f"{CYAN} • {RESET}"
+                inside_cell = f"{CYAN} • {RESET}"
             else:
-                body = "   "
+                inside_cell = "   "
 
             east_wall = (
                 f"{color}|{RESET}"
-                if (cell & MazeGenerator.EAST) else " "
+                if (cell_value & MazeGenerator.EAST) else " "
             )
-            mid_line += body + east_wall
+            mid_line += inside_cell + east_wall
 
             south_wall = (
                 f"{color}---{RESET}"
-                if (cell & MazeGenerator.SOUTH) else "   "
+                if (cell_value & MazeGenerator.SOUTH) else "   "
             )
             bottom_line += south_wall + f"{color}+{RESET}"
 

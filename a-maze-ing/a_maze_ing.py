@@ -5,6 +5,18 @@ from mazegen.generator import MazeGenerator
 from display import print_maze
 
 
+def save_maze(filepath: str, content: str) -> None:
+    try:
+        with open(filepath, "w") as file:
+            file.write(content)
+    except PermissionError:
+        raise PermissionError(f"permission denied for '{filepath}'")
+    except IsADirectoryError:
+        raise IsADirectoryError(f"'{filepath}' is a directory")
+    except OSError as err:
+        raise OSError(f"cannot write '{filepath}': {err.strerror}")
+
+
 def main() -> None:
 
     if len(sys.argv) != 2:
@@ -17,13 +29,23 @@ def main() -> None:
         print(f"Error: {err}", file=sys.stderr)
         sys.exit(1)
 
-    maze = MazeGenerator(
-        width=config.width,
-        height=config.height,
-        entry_pos=config.entry_coords,
-        exit_pos=config.exit_coords,
-        perfect=config.perfect,
-    )
+    try:
+        maze = MazeGenerator(
+            width=config.width,
+            height=config.height,
+            entry_pos=config.entry_coords,
+            exit_pos=config.exit_coords,
+            perfect=config.perfect,
+        )
+    except (ValueError, TypeError) as err:
+        print(f"Error: {err}", file=sys.stderr)
+        sys.exit(1)
+
+    try:
+        save_maze(config.output_file, maze.format_output())
+    except OSError as err:
+        print(f"Error: {err}", file=sys.stderr)
+        sys.exit(1)
 
     show_path = False
     colors = ["W", "C", "Y", "G", "M"]
@@ -41,6 +63,9 @@ def main() -> None:
         
         # Test temporaire pour vérifier que tout est bien chargé
         print(f"Loaded config: {config}")
+        print("Output file:")
+        with open(config.output_file, "r") as file:
+            print(file.read(), end="")
         
         print(
                 "\n=== A-Maze-ing ===\n"
@@ -48,19 +73,31 @@ def main() -> None:
                 "2. Show/Hide path from entry to exit\n"
                 "3. Rotate maze colors\n"
                 "4. Quit\n"
-              )
-        choice = input("Choice? (1-4): ")
+        )
 
-        if choice == "1":
-            maze.generate()
-        elif choice == "2":
-            show_path = not show_path
-        elif choice == "3":
-            color_index = (color_index + 1) % len(colors)
-        elif choice == "4":
+        try:
+            choice = input("Choice? (1-4): ").strip()
+
+            if choice == "1":
+                maze.generate()
+                try:
+                    save_maze(config.output_file, maze.format_output())
+                except OSError as err:
+                    print(f"Error: {err}", file=sys.stderr)
+                    sys.exit(1)
+
+            elif choice == "2":
+                show_path = not show_path
+            elif choice == "3":
+                color_index = (color_index + 1) % len(colors)
+            elif choice == "4":
+                print("Exiting.")
+                break
+            else:
+                continue
+        except (KeyboardInterrupt, EOFError):
+            print("\nExiting.")
             break
-        else:
-            continue
 
 if __name__ == "__main__":
     main()

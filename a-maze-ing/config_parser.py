@@ -122,6 +122,8 @@ def parse_config(filepath: str) -> MazeConfig:
 
     width = parse_dimensions(str_config["WIDTH"], "WIDTH")
     height = parse_dimensions(str_config["HEIGHT"], "HEIGHT")
+    if width * height < 2:
+        raise ValueError("Maze must contain at least 2 cells (1x2 or 2x1)")
 
     entry_coords = parse_coords(str_config["ENTRY"], "ENTRY", width, height)
     exit_coords = parse_coords(str_config["EXIT"], "EXIT", width, height)
