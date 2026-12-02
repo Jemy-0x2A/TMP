@@ -4,6 +4,48 @@ import random
 def _is_strict_int(value: object) -> bool:
     return isinstance(value, int) and not isinstance(value, bool)
 
+def _validate_maze_params(
+        width: int,
+        height: int,
+        entry_pos: tuple[int, int],
+        exit_pos: tuple[int, int],
+        perfect: bool,
+        seed: int | None
+) -> None:
+
+    # width/height
+    if not _is_strict_int(width) or not _is_strict_int(height):
+        raise TypeError("width and height must be integers")
+    if width <= 0 or height <= 0:
+        raise ValueError("width and height must be greater than 0")
+
+    if width * height < 2:
+        raise ValueError("maze must contain at least 2 cells")
+
+    # entry/exit
+    for name, position in (
+        ("entry_pos", entry_pos),
+        ("exit_pos", exit_pos),
+    ):
+        if not isinstance(position, tuple) or len(position) != 2:
+            raise TypeError(f"{name} must be a (x, y) tuple")
+        x, y = position
+        if not _is_strict_int(x) or not _is_strict_int(y):
+            raise TypeError(f"{name} coordinates must be integers")
+        if not (0 <= x < width and 0 <= y < height):
+            raise ValueError(f"{name} {position} is out of bounds")
+
+    if entry_pos == exit_pos:
+        raise ValueError("entry_pos and exit_pos must be different")
+
+    # perfect mode
+    if not isinstance(perfect, bool):
+        raise TypeError("perfect must be a boolean")
+
+    # seed
+    if seed is not None and not _is_strict_int(seed):
+        raise TypeError("seed must be an integer or None")
+
 
 class MazeGenerator:
     NORTH, EAST, SOUTH, WEST = 1, 2, 4, 8
@@ -30,16 +72,26 @@ class MazeGenerator:
             height: int,
             entry_pos: tuple[int, int],
             exit_pos: tuple[int, int],
-            perfect: bool
+            perfect: bool = True,
+            seed: int | None = None
     ) -> None:
+
+        _validate_maze_params(
+                width,
+                height,
+                entry_pos,
+                exit_pos,
+                perfect,
+                seed
+        )
 
         self.width = width
         self.height = height
         self.entry_pos = entry_pos
         self.exit_pos = exit_pos
         self.perfect = perfect
-
-        self._validate_params()
+        self.seed = seed
+        self._rng = random.Random(seed)
 
         self.grid: list[list[int]] = []
         self.solution_coords: list[tuple[int, int]] = []
@@ -48,45 +100,6 @@ class MazeGenerator:
         self._check_logo_overlap()
 
         self.generate()
-
-# - VERIFICATIONS OF PARAMETERS
-
-    def _validate_params(self) -> None:
-
-    # width/height
-        if not _is_strict_int(self.width) or not _is_strict_int(self.height):
-            raise TypeError("width and height must be integers")
-        if self.width <= 0 or self.height <= 0:
-            raise ValueError("width and height must be greater than 0")
-
-        if self.width * self.height < 2:
-            raise ValueError("maze must contain at least 2 cells")
-
-    # entry/exit
-        for name, position in (
-            ("entry_pos", self.entry_pos),
-            ("exit_pos", self.exit_pos),
-        ):
-            if not isinstance(position, tuple) or len(position) != 2:
-                raise TypeError(f"{name} must be a (x, y) tuple")
-            x, y = position
-            if not _is_strict_int(x) or not _is_strict_int(y):
-                raise TypeError(f"{name} coordinates must be integers")
-            if not (0 <= x < self.width and 0 <= y < self.height):
-                raise ValueError(f"{name} {position} is out of bounds")
-
-        if self.entry_pos == self.exit_pos:
-            raise ValueError("entry_pos and exit_pos must be different")
-
-    # perfect mode
-        if not isinstance(self.perfect, bool):
-            raise TypeError("perfect must be a boolean")
-
-    def _check_logo_overlap(self) -> None:
-        if self.entry_pos in self.logo_coords:
-            raise ValueError("entry_pos overlaps with the 42 logo")
-        if self.exit_pos in self.logo_coords:
-            raise ValueError("exit_pos overlaps with the 42 logo")
 
 
 # - LOGO 42
@@ -119,6 +132,15 @@ class MazeGenerator:
                     coords_logo.add((start_x + direction_x, start_y + direction_y))
 
         return coords_logo
+
+
+# - VERIFICATIONS ENTRY/EXIT NOT IN LOGO
+
+    def _check_logo_overlap(self) -> None:
+        if self.entry_pos in self.logo_coords:
+            raise ValueError("entry_pos overlaps with the 42 logo")
+        if self.exit_pos in self.logo_coords:
+            raise ValueError("exit_pos overlaps with the 42 logo")
 
 
 # - GENERATION HELPERS
@@ -181,7 +203,7 @@ class MazeGenerator:
                         ]
 
                 if valids_directions:
-                    actual_direction =  random.choice(valids_directions)
+                    actual_direction =  self._rng.choice(valids_directions)
                 else:
                     path_stack.pop()
                     continue
@@ -194,7 +216,7 @@ class MazeGenerator:
             next_coords = self._break_wall(actual_coords, actual_direction)
             path_stack.append(next_coords)
 
-            if random.random() < 0.6:
+            if self._rng.random() < 0.6:
                 actual_direction = None
 
         self._solve()

@@ -10,7 +10,8 @@ REQUIRED_KEYS = (
         "OUTPUT_FILE",
         "PERFECT"
 )
-
+OPTIONAL_KEYS = ("SEED",)
+ALLOWED_KEYS = REQUIRED_KEYS + OPTIONAL_KEYS
 
 @dataclass
 class MazeConfig:
@@ -20,6 +21,7 @@ class MazeConfig:
     exit_coords: tuple[int, int]
     output_file: str
     perfect: bool
+    seed: int | None
 
 
 # - PARSING HELPERS
@@ -28,10 +30,10 @@ def parse_dimensions(value: str, key: str) -> int:
     try:
         number = int(value)
     except ValueError:
-        raise ValueError(f"{key}: '{value}' is not a valid integer")
+        raise ValueError(f"{key} is not a valid integer (got '{value}')")
 
     if number <= 0:
-        raise ValueError(f"{key}: must be greater than 0 (got {number})")
+        raise ValueError(f"{key} must be greater than 0 (got '{number}')")
 
     return number
 
@@ -40,34 +42,53 @@ def parse_coords(
         value: str, key: str, width: int, height: int
 ) -> tuple[int, int]:
     if value.count(",") != 1:
-        raise ValueError(f"{key}: expected 'x, y' format (got '{value}')")
+        raise ValueError(f"{key} must be in 'x,y' format (got '{value}')")
 
-    raw_x, raw_y = value.split(",")
+    x_coord, y_coord = value.split(",")
     try:
-        x = int(raw_x.strip())
-        y = int(raw_y.strip())
+        x = int(x_coord.strip())
+        y = int(y_coord.strip())
     except ValueError:
         raise ValueError(
-                f"{key}: coordinates must be integers (got '{value}')"
+                f"{key} coordinates must be integers (got '{value}')"
         )
 
     if not (0 <= x < width and 0 <= y < height):
         raise ValueError(
-            f"{key}: ({x}, {y}) is out of bounds for {width}x{height} maze"
+            f"{key} is out of bounds for {width}x{height} maze (got '{x}, {y}')"
         )
 
     return (x, y)
 
 
-def parse_bool(value: str, key: str) -> bool:
-    lowered = value.lower()
+def parse_mode(value: str) -> bool:
+    mode = value.lower()
 
-    if lowered == "true":
+    if mode == "true":
         return True
-    if lowered == "false":
+    if mode == "false":
         return False
 
-    raise ValueError(f"{key}: expected 'True' or 'False' (got '{value}')")
+    raise ValueError(f"PERFECT must be 'True' or 'False' (got '{value}')")
+
+
+def parse_seed(value: str) -> bool:
+    try:
+        seed = int(value)
+    except ValueError:
+        raise ValueError(f"SEED is not a valid integer (got '{value}')")
+
+    return seed
+
+
+def parse_output_file(name: str) -> bool:
+    if not name.endswith(".txt") or name == ".txt":
+        raise ValueError(
+                f"OUTPUT_FILE "
+                f"must be a valid .txt filename (got '{name}')"
+        )
+
+    return name
 
 
 # - PARSING
@@ -103,7 +124,7 @@ def parse_config(filepath: str) -> MazeConfig:
         key = key.strip()
         value = value.strip()
 
-        if key not in REQUIRED_KEYS:
+        if key not in ALLOWED_KEYS:
             raise ValueError(f"Line {line_number}: unknown key '{key}'")
         if key in str_config:
             raise ValueError(f"Line {line_number}: duplicate key '{key}'")
@@ -123,7 +144,9 @@ def parse_config(filepath: str) -> MazeConfig:
     width = parse_dimensions(str_config["WIDTH"], "WIDTH")
     height = parse_dimensions(str_config["HEIGHT"], "HEIGHT")
     if width * height < 2:
-        raise ValueError("Maze must contain at least 2 cells (1x2 or 2x1)")
+        raise ValueError(
+                "Maze must contain at least 2 cells (1x2 or 2x1)\n"
+                f"(got '{width}x{height}')")
 
     entry_coords = parse_coords(str_config["ENTRY"], "ENTRY", width, height)
     exit_coords = parse_coords(str_config["EXIT"], "EXIT", width, height)
@@ -132,14 +155,10 @@ def parse_config(filepath: str) -> MazeConfig:
                 f"ENTRY and EXIT cannot be the same cell {entry_coords}"
         )
 
-    perfect = parse_bool(str_config["PERFECT"], "PERFECT")
+    perfect = parse_mode(str_config["PERFECT"])
+    seed = parse_seed(str_config["SEED"]) if "SEED" in str_config else None
 
-    output_file = str_config["OUTPUT_FILE"]
-    if not output_file.endswith(".txt") or output_file == ".txt":
-        raise ValueError(
-                f"OUTPUT_FILE: "
-                f"must be a valid .txt filename (got '{output_file}')"
-        )
+    output_file = parse_output_file(str_config["OUTPUT_FILE"])
 
     return MazeConfig(
         width=width,
@@ -148,4 +167,5 @@ def parse_config(filepath: str) -> MazeConfig:
         exit_coords=exit_coords,
         output_file=output_file,
         perfect=perfect,
+        seed=seed
     )

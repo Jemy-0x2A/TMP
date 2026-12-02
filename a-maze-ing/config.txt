@@ -13,3 +13,5 @@ EXIT=18,16
 PERFECT=True
 
 OUTPUT_FILE=maze.txt
+
+SEED=42

@@ -35,6 +35,9 @@ def print_maze(
 
     print(CLEAN_SCREEN, end="", flush=True)
 
+    if not logo:
+        print("WARNING: Maze is too small to include the '42' logo.\n")
+
     top_line = f"{color}+" + "---+" * width + RESET
     print(top_line)
 

@@ -36,6 +36,7 @@ def main() -> None:
             entry_pos=config.entry_coords,
             exit_pos=config.exit_coords,
             perfect=config.perfect,
+            seed=config.seed
         )
     except (ValueError, TypeError) as err:
         print(f"Error: {err}", file=sys.stderr)

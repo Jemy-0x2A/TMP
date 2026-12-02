@@ -160,10 +160,6 @@ chercher_les_cellules_suivantes_valides(CELLULE_ACTUELLE, CAME_FROM{}) -> CELLUL
 
 ===================================
 
-
--tester erreur config.txt
-
-
--seed
+- tester erreurs objets
 - mode imparfait
 -transportabilite du package objet
