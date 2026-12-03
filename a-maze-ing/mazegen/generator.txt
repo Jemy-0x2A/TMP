@@ -160,6 +160,44 @@ chercher_les_cellules_suivantes_valides(CELLULE_ACTUELLE, CAME_FROM{}) -> CELLUL
 
 ===================================
 
-- tester erreurs objets
+definir ce qu'est une cellule contour du logo
+	les cellules des directions cardinales et collaterales autour de la cellule du logo
+	qui ne sont pas elles meme des cellules du logo
+	
+definir ce qu est un cul de sac
+	cellule avec 3 murs
+	
+definir les culs de sac interne au logo
+	cellule cul de sac entourees de 5 cellules du logo (cardinales et collaterales)
+	
+parcourir le logo et rassembler toute les cellules du contour
+
+s'assurer que les cellules rassemblees soient reliees entre elles
+	cherchant dans toutes les directions cardinales
+		on retient les directions qui mene aux cellules contour voisines
+		on s'assure que ces murs soient ouvert
+	sauf les 3 culs de sac interne du logo
+
+==
+
+parcourir toute la grille (melanger les coordoonees)
+	sauf les cellules du logo et son contour
+eliminer les culs de sac
+	savoir quel mur casser
+		le mur ne doit pas etre le bord du lab
+		ne doit pas creer de 3x3
+	choisir un mur au hasard si plusieurs ouvrable
+		detruir ce mur et son mur oppose
+==
+
+3x3:
+couvrir une zone de 5x5 autour de la cellule
+scaner les 9 possibilitees de 3x3 dans cette zone
+	checker pour chaque si il y a 3x3 ouvert
+		pour les deux premieres rangees, checker tous les murs sud
+		puis pour toutes les rangees, checker les deux premier murs est
+
+===================================
+
 - mode imparfait
 -transportabilite du package objet
