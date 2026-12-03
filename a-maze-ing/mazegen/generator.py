@@ -51,11 +51,25 @@ class MazeGenerator:
     NORTH, EAST, SOUTH, WEST = 1, 2, 4, 8
     ALL_WALLS = 15
 
-    DIRECTIONS = {
-            "N": (0, -1, NORTH, SOUTH),
-            "E": (1, 0, EAST, WEST),
-            "S": (0, 1, SOUTH, NORTH),
-            "W": (-1, 0, WEST, EAST),
+    DIRECTION_WALLS: dict[str, tuple[int, int]] = {
+        "N": (NORTH, SOUTH),
+        "E": (EAST, WEST),
+        "S": (SOUTH, NORTH),
+        "W": (WEST, EAST),
+    }
+
+    CARDINAL_DIR: dict[str, tuple[int, int]] = {
+        "N": (0, -1),
+        "E": (1, 0),
+        "S": (0, 1),
+        "W": (-1, 0),
+    }
+
+    FULL_DIRECTIONS: dict[str, tuple[int, int]] = CARDINAL_DIR | {
+        "NE": (1, -1),
+        "SE": (1, 1),
+        "SW": (-1, 1),
+        "NW": (-1, -1),
     }
 
     ORIENTATION: dict[tuple[int, int], str] = {
@@ -151,7 +165,7 @@ class MazeGenerator:
             direction: str
     ) -> bool:
         x, y = coords
-        direction_x, direction_y, _, _ = self.DIRECTIONS[direction]
+        direction_x, direction_y = self.CARDINAL_DIR[direction]
 
         next_x = x + direction_x
         next_y = y + direction_y
@@ -173,7 +187,8 @@ class MazeGenerator:
             direction: str
     ) -> tuple[int, int]:
         x, y = coords
-        direction_x, direction_y, current_wall, opposite_wall = self.DIRECTIONS[direction]
+        direction_x, direction_y = self.CARDINAL_DIR[direction]
+        current_wall, opposite_wall = self.DIRECTION_WALLS[direction]
 
         next_x = x + direction_x
         next_y = y + direction_y
@@ -198,7 +213,7 @@ class MazeGenerator:
             if not actual_direction:
                 valids_directions = [
                         direction
-                        for direction in self.DIRECTIONS.keys()
+                        for direction in self.CARDINAL_DIR.keys()
                         if self._next_coords_are_valid(actual_coords, direction)
                         ]
 
@@ -234,7 +249,9 @@ class MazeGenerator:
         x, y = current_cell
         next_valid_cells: list[tuple[int, int]] = []
 
-        for direction_x, direction_y, wall_mask, _ in self.DIRECTIONS.values():
+        for (direction_x, direction_y), (wall_mask, _) in zip(
+                self.CARDINAL_DIR.values(), self.DIRECTION_WALLS.values()
+        ):
             if not (self.grid[y][x] & wall_mask):
                 next_cell = (x + direction_x, y + direction_y)
                 if next_cell not in came_from:

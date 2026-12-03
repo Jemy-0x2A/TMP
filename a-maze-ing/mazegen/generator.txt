@@ -12,12 +12,34 @@
 NORTH, EAST, SOUTH, WEST = 1, 2, 4, 8
 ALL_WALLS = 15
 
-DIRECTIONS = {
-    "N": (0, -1, NORTH, SOUTH),
-    "E": (1, 0, EAST, WEST),
-    "S": (0, 1, SOUTH, NORTH),
-    "W": (-1, 0, WEST, EAST),
+DIRECTION_WALLS: dict[str, tuple[int, int]] = {
+        "N": (NORTH, SOUTH),
+        "E": (EAST, WEST),
+        "S": (SOUTH, NORTH),
+        "W": (WEST, EAST),
 }
+
+CARDINAL_DIR: dict[str, tuple[int, int]] = {
+	"N": (0, -1),
+        "E": (1, 0),
+        "S": (0, 1),
+        "W": (-1, 0),
+}
+
+FULL_DIRECTIONS: dict[str, tuple[int, int]] = CARDINAL_DIR | {
+	"NE": (1, -1),
+	"SE": (1, 1),
+	"SW": (-1, 1),
+	"NW": (-1, -1),
+}
+
+ORIENTATION = {
+    (0, -1): "N",
+    (1, 0): "E",
+    (0, 1): "S",
+    (-1, 0): "W",
+}
+
 =================================== #Attributs
 
 -HAUTEUR (lignes)
@@ -160,23 +182,35 @@ chercher_les_cellules_suivantes_valides(CELLULE_ACTUELLE, CAME_FROM{}) -> CELLUL
 
 ===================================
 
+!!!!!!!!!!!!!!!!!!!!!!!!!
+
 definir ce qu'est une cellule contour du logo
 	les cellules des directions cardinales et collaterales autour de la cellule du logo
 	qui ne sont pas elles meme des cellules du logo
-	
+
 definir ce qu est un cul de sac
 	cellule avec 3 murs
 	
 definir les culs de sac interne au logo
 	cellule cul de sac entourees de 5 cellules du logo (cardinales et collaterales)
-	
-parcourir le logo et rassembler toute les cellules du contour
 
-s'assurer que les cellules rassemblees soient reliees entre elles
-	cherchant dans toutes les directions cardinales
-		on retient les directions qui mene aux cellules contour voisines
-		on s'assure que ces murs soient ouvert
-	sauf les 3 culs de sac interne du logo
+=================================== #CREUSAGE IMPARFAIT
+
+-Initialiser () au -> CONTOUR_DU_LOGO()
+
+-Pour chaque 'coords' des COORDS_DU_LOGO():
+	-Pour chaque 'direction' de TOUTES_LES_DIRECTIONS.values():
+		-affecter 'coords' + 'direction' a -> CELLULE_VOISINE
+		-Si la CELLULE_VOISINE n'est pas dans COORDS_DU_LOGO:
+			-ajouter la CELLULE_VOISINE au CONTOUR_DU_LOGO()
+
+
+-Pour chaque 'cellule' du CONTOUR_DU_LOGO():
+	-Si la cellule n'est pas //est_un_cul_de_sac_du_logo('cellule')\\:
+		-Pour chaque 'key', 'direction' des DIRECTIONS_CARDINALES.items():
+			-affecter 'cellule' + 'direction' -> CELLULE_VOISINE
+			-Si la CELLULE_VOISINE est dans le CONTOUR_DU_LOGO() et que les murs sont fermes:
+				-//creuser_les_murs('cellule', 'key')\\
 
 ==
 
@@ -188,6 +222,13 @@ eliminer les culs de sac
 		ne doit pas creer de 3x3
 	choisir un mur au hasard si plusieurs ouvrable
 		detruir ce mur et son mur oppose
+
+		##!! d abord recuperer les culs de sac, ensuite les melanger!!##
+
+-Pour chaque 'cellule' de la grille[[]].:
+	-Si la cellule n'est pas dans le logo ni son contour:
+		-
+
 ==
 
 3x3:
@@ -199,5 +240,6 @@ scaner les 9 possibilitees de 3x3 dans cette zone
 
 ===================================
 
+
 - mode imparfait
--transportabilite du package objet
+- transportabilite du package objet
