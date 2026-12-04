@@ -180,28 +180,31 @@ chercher_les_cellules_suivantes_valides(CELLULE_ACTUELLE, CAME_FROM{}) -> CELLUL
 -inverser la SOLUTION[]
 -Return SOLUTION[]
 
-===================================
 
-!!!!!!!!!!!!!!!!!!!!!!!!!
+===================================est un cul de sac()
 
-definir ce qu'est une cellule contour du logo
-	les cellules des directions cardinales et collaterales autour de la cellule du logo
-	qui ne sont pas elles meme des cellules du logo
+checker si la valeur de la cellule est 7/11/13/14
 
-definir ce qu est un cul de sac
-	cellule avec 3 murs
-	
-definir les culs de sac interne au logo
-	cellule cul de sac entourees de 5 cellules du logo (cardinales et collaterales)
+===================================est un cul de sac du logo()
+
+checker si il y a 3 cellule du logo autour dans les dir cardinales
+
+===================================creer un 3x3()
+
+couvrir une zone de 5x5 autour de la cellule
+scaner les 9 possibilitees de 3x3 dans cette zone
+	checker pour chaque si il y a 3x3 ouvert
+		pour les deux premieres rangees, checker tous les murs sud
+		puis pour toutes les rangees, checker les deux premier murs est
 
 =================================== #CREUSAGE IMPARFAIT
-
+/
 -Initialiser () au -> CONTOUR_DU_LOGO()
 
 -Pour chaque 'coords' des COORDS_DU_LOGO():
 	-Pour chaque 'direction' de TOUTES_LES_DIRECTIONS.values():
 		-affecter 'coords' + 'direction' a -> CELLULE_VOISINE
-		-Si la CELLULE_VOISINE n'est pas dans COORDS_DU_LOGO:
+		-Si la CELLULE_VOISINE est dans la grille ET n'est pas dans COORDS_DU_LOGO:
 			-ajouter la CELLULE_VOISINE au CONTOUR_DU_LOGO()
 
 
@@ -214,32 +217,32 @@ definir les culs de sac interne au logo
 
 ==
 
-parcourir toute la grille (melanger les coordoonees)
-	sauf les cellules du logo et son contour
-eliminer les culs de sac
-	savoir quel mur casser
-		le mur ne doit pas etre le bord du lab
-		ne doit pas creer de 3x3
-	choisir un mur au hasard si plusieurs ouvrable
-		detruir ce mur et son mur oppose
-
-		##!! d abord recuperer les culs de sac, ensuite les melanger!!##
-
+- Initialiser [] à -> COINS_CULS_DE_SAC
+- Initialiser [] à -> AUTRES_CULS_DE_SAC
 -Pour chaque 'cellule' de la grille[[]].:
-	-Si la cellule n'est pas dans le logo ni son contour:
-		-
+	-Si la 'cellule' n'est pas dans le logo NI son contour ET que c'//est_un_cul_de_sac('cellule')\\:
+		- Si 'cellule' est un coin de la grille:
+			- ajouter 'cellule' dans -> COINS_CULS_DE_SAC
+		- Sinon:
+			- ajouter 'cellule' dans -> AUTRES_CULS_DE_SAC
 
-==
 
-3x3:
-couvrir une zone de 5x5 autour de la cellule
-scaner les 9 possibilitees de 3x3 dans cette zone
-	checker pour chaque si il y a 3x3 ouvert
-		pour les deux premieres rangees, checker tous les murs sud
-		puis pour toutes les rangees, checker les deux premier murs est
+- Mélanger AUTRES_CULS_DE_SAC
+- Concaténer COINS_CULS_DE_SAC + AUTRES_CULS_DE_SAC -> CULS_DE_SAC
+-Pour chaque 'cellule' dans CULS_DE_SAC:
+	- Si la 'cellule' n'est pas //est_un_cul_de_sac('cellule')\\:
+		- continuer
+	-Initialiser [] a -> MURS_CASSABLE[]
+	- Pour chaque 'key', 'direction' des DIRECTIONS_CARDINALES.items():
+		-Si le mur est fermee:
+			-affecter 'cellule' + 'direction' a -> CELLULE_VOISINE
+			-Si la CELLULE_VOISINE est dans la grille ET qu'elle //ne_creer_pas_de_3x3()\\:
+				-ajouter 'key' dans -> MURS_CASSABLE[]
+	- Si MURS_CASSABLE n'est pas vide:
+		- choisir un mur au hasard dans MURS_CASSABLE[] et l affecter a -> MUR_A_CASSER
+		- //creuser_les_murs('cellule', 'MUR_A_CASSER')\\
 
 ===================================
 
 
-- mode imparfait
 - transportabilite du package objet

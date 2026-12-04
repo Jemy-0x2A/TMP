@@ -18,3 +18,12 @@ ajuster la distance
 			-eviter de vouloir etre son parent ou son herapeute
 	
 	-ne pas prendre personnellement ses reactions	
+
+X 8 9 10 11 | 12 13
+14} 15 16 17 18 | 19 20
+21} 22 23 24 25 | 26 [27
+{28 29 30 31]			 1 | 2] 3
+
+Pour 6 jours de 7h - Je pose 9 jours de 5h (lundi 7/14/21 + 26-31)
+Et il reste 3h que j'enleverais un jour
+

@@ -10,7 +10,7 @@ EXIT=18,16
 #ENTRY=0,0
 #EXIT=2,2
 
-PERFECT=True
+PERFECT=False
 
 OUTPUT_FILE=maze.txt
 

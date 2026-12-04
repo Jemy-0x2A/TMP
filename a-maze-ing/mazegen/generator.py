@@ -51,6 +51,8 @@ class MazeGenerator:
     NORTH, EAST, SOUTH, WEST = 1, 2, 4, 8
     ALL_WALLS = 15
 
+    DEAD_END = {7, 11, 13, 14}
+
     DIRECTION_WALLS: dict[str, tuple[int, int]] = {
         "N": (NORTH, SOUTH),
         "E": (EAST, WEST),
@@ -234,6 +236,9 @@ class MazeGenerator:
             if self._rng.random() < 0.6:
                 actual_direction = None
 
+        if not self.perfect:
+            self._make_imperfect()
+
         self._solve()
 
         return self.grid
@@ -337,3 +342,167 @@ class MazeGenerator:
             f"{exit_str}\n"
             f"{solution_path}\n"
         )
+
+
+# - IMPERFECT MODE HELPERS
+
+    def _is_dead_end(self, x: int, y: int) -> bool:
+        return self.grid[y][x] in self.DEAD_END
+
+
+    def _is_logo_dead_end(self, x: int, y: int) -> bool:
+        logo_neighbors = 0
+
+        for direction_x, direction_y in self.CARDINAL_DIR.values():
+            neighbor_cell = (x + direction_x, y + direction_y)
+            if neighbor_cell in self.logo_coords:
+                logo_neighbors += 1
+
+        return logo_neighbors == 3
+
+
+    def _is_open_3x3(self, scan_x: int, scan_y: int) -> bool:
+        for direction_y in range(2):
+            for direction_x in range(3):
+                x_cell = scan_x + direction_x
+                y_cell = scan_y + direction_y
+
+                if self.grid[y_cell][x_cell] & self.SOUTH:
+                    return False
+
+        for direction_y in range(3):
+            for direction_x in range(2):
+                x_cell = scan_x + direction_x
+                y_cell = scan_y + direction_y
+
+                if self.grid[y_cell][x_cell] & self.EAST:
+                    return False
+
+        return True
+
+
+    def _add_wall(
+        self,
+        coords: tuple[int, int],
+        direction: str
+    ) -> tuple[int, int]:
+        x, y = coords
+        direction_x, direction_y = self.CARDINAL_DIR[direction]
+        current_wall, opposite_wall = self.DIRECTION_WALLS[direction]
+
+        next_x = x + direction_x
+        next_y = y + direction_y
+
+        self.grid[y][x] |= current_wall
+        self.grid[next_y][next_x] |= opposite_wall
+
+        return (next_x, next_y)
+
+
+    def _can_open_without_3x3(self, x: int, y: int, direction: str) -> bool:
+        self._break_wall((x, y), direction)
+
+        try:
+            start_x, start_y = x - 2, y - 2
+            for direction_y in range(3):
+                for direction_x in range(3):
+                    scan_x = start_x + direction_x
+                    scan_y = start_y + direction_y
+                    if (
+                        scan_x < 0
+                        or scan_y < 0
+                        or scan_x + 2 >= self.width
+                        or scan_y + 2 >= self.height
+                    ):
+                        continue
+                    if self._is_open_3x3(scan_x, scan_y):
+                        return False
+            return True
+        finally:
+            self._add_wall((x, y), direction)
+
+
+# - IMPERFECT MODE
+
+    def _make_imperfect(self) -> None:
+
+        logo_outline: set[tuple[int, int]] = set()
+
+        for x, y in self.logo_coords:
+            for direction_x, direction_y in self.FULL_DIRECTIONS.values():
+                neighbor_x = x + direction_x
+                neighbor_y = y + direction_y
+                neighbor_coords = (neighbor_x, neighbor_y)
+
+                if (
+                    0 <= neighbor_x < self.width
+                    and 0 <= neighbor_y < self.height
+                    and neighbor_coords not in self.logo_coords
+                ):
+                    logo_outline.add(neighbor_coords)
+
+        for x, y in logo_outline:
+            if not self._is_logo_dead_end(x, y):
+                for key, (direction_x, direction_y) in self.CARDINAL_DIR.items():
+                    neighbor_cell = (x + direction_x, y + direction_y)
+                    wall, _ = self.DIRECTION_WALLS[key]
+                    if (
+                        neighbor_cell in logo_outline
+                        and self.grid[y][x] & wall
+                    ):
+                        cell = (x, y)
+                        self._break_wall(cell, key)
+
+        # --
+
+        corner_dead_ends: list[tuple[int, int]] = []
+        other_dead_ends: list[tuple[int, int]] = []
+
+        grid_corners = {
+            (0, 0),
+            (self.width - 1, 0),
+            (0, self.height - 1),
+            (self.width - 1, self.height - 1),
+        }
+
+        for y in range(self.height):
+            for x in range(self.width):
+                cell = (x, y)
+                if (
+                    cell not in self.logo_coords
+                    and cell not in logo_outline
+                    and self._is_dead_end(x, y)
+                ):
+                    if cell in grid_corners:
+                        corner_dead_ends.append(cell)
+                    else:
+                        other_dead_ends.append(cell)
+
+        # --
+
+        self._rng.shuffle(other_dead_ends)
+        dead_ends = corner_dead_ends + other_dead_ends
+
+        for cell in dead_ends:
+            x, y = cell
+            if not self._is_dead_end(x, y):
+                continue
+
+            breakable_walls: list[str] = []
+
+            for key, (direction_x, direction_y) in self.CARDINAL_DIR.items():
+                wall, _ = self.DIRECTION_WALLS[key]
+                if self.grid[y][x] & wall:
+                    neighbor_x = x + direction_x
+                    neighbor_y = y + direction_y
+
+                    if (
+                        0 <= neighbor_x < self.width
+                        and 0 <= neighbor_y < self.height
+                        and self._can_open_without_3x3(x, y, key)
+                    ):
+                        breakable_walls.append(key)
+
+            if breakable_walls:
+                wall_to_break = self._rng.choice(breakable_walls)
+                self._break_wall(cell, wall_to_break)
