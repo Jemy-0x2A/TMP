@@ -30,11 +30,17 @@ lint-strict:
 		$(FLAKE8)
 		mypy . --strict
 
+build:
+		rm -rf mazegen-*.whl dist build *.egg-info
+		$(P3) -m build
+		cp dist/mazegen-*.whl .
+		rm -rf dist build *.egg-info
+
 clean:
 		find . -type d -name "__pycache__" -exec rm -rf {} +
 		find . -type d -name ".mypy_cache" -exec rm -rf {} +
 		find . -type d -name ".pytest_cache" -exec rm -rf {} +
 		find . -type d -name "*.egg-info" -exec rm -rf {} +
-		rm -rf build dist
+		rm -rf build dist maze.txt
 
-.PHONY: all install run debug lint lint-strict clean
+.PHONY: all install run debug lint lint-strict build clean

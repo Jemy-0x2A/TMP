@@ -1,0 +1,29 @@
+
+## Python bytecode & caches
+#__pycache__/
+#*.py[cod]
+#*$py.class
+
+# Type checking, linting & test caches
+#.mypy_cache/
+#.pytest_cache/
+#.ruff_cache/
+#.coverage
+
+# Virtual environments
+#venv/
+#.venv/
+#env/
+
+# Packaging build artifacts (keep *.whl / *.tar.gz at root!)
+#build/
+#dist/
+#*.egg-info/
+
+# Generated maze output files (adjust if needed, keep config.txt!)
+#maze.txt
+
+# IDE & OS files
+#.vscode/
+#.idea/
+#.DS_Store
