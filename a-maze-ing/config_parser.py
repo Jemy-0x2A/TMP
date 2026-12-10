@@ -13,6 +13,7 @@ REQUIRED_KEYS = (
 OPTIONAL_KEYS = ("SEED",)
 ALLOWED_KEYS = REQUIRED_KEYS + OPTIONAL_KEYS
 
+
 @dataclass
 class MazeConfig:
     width: int
@@ -55,7 +56,8 @@ def parse_coords(
 
     if not (0 <= x < width and 0 <= y < height):
         raise ValueError(
-            f"{key} is out of bounds for {width}x{height} maze (got '{x}, {y}')"
+            f"{key} is out of bounds for "
+            f"{width}x{height} maze (got '{x}, {y}')"
         )
 
     return (x, y)
@@ -72,7 +74,7 @@ def parse_mode(value: str) -> bool:
     raise ValueError(f"PERFECT must be 'True' or 'False' (got '{value}')")
 
 
-def parse_seed(value: str) -> bool:
+def parse_seed(value: str) -> int:
     try:
         seed = int(value)
     except ValueError:
@@ -81,7 +83,7 @@ def parse_seed(value: str) -> bool:
     return seed
 
 
-def parse_output_file(name: str) -> bool:
+def parse_output_file(name: str) -> str:
     if not name.endswith(".txt") or name == ".txt":
         raise ValueError(
                 f"OUTPUT_FILE "

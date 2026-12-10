@@ -100,5 +100,6 @@ def main() -> None:
             print("\nExiting.")
             break
 
+
 if __name__ == "__main__":
     main()

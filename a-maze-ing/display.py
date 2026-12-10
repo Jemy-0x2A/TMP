@@ -1,6 +1,5 @@
 
-from mazegen.generator import MazeGenerator
-
+from mazegen._utils import EAST, SOUTH
 
 WALL_COLORS: dict[str, str] = {
     "W": "\033[1;37m",  # White
@@ -61,13 +60,13 @@ def print_maze(
 
             east_wall = (
                 f"{color}|{RESET}"
-                if (cell_value & MazeGenerator.EAST) else " "
+                if (cell_value & EAST) else " "
             )
             mid_line += inside_cell + east_wall
 
             south_wall = (
                 f"{color}---{RESET}"
-                if (cell_value & MazeGenerator.SOUTH) else "   "
+                if (cell_value & SOUTH) else "   "
             )
             bottom_line += south_wall + f"{color}+{RESET}"
 
