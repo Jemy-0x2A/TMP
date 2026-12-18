@@ -8,7 +8,7 @@ def boucle2(operator: str) -> int:
         touch: str = readchar.readkey()
 
         if touch in "+-*/":
-            print(f"\b{touch}", end="", flush=True)
+            print(f"\b\b{touch} ", end="", flush=True)
         elif touch in "0123456789":
             print(f"{touch}", end="", flush=True)
             return touch

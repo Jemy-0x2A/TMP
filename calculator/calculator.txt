@@ -1,0 +1,32 @@
+saisie = "0"
+result = 0
+operator = ""
+
+afficher saisie
+
+boucle:
+
+	Si chiffre/. :
+		ajouter le chiffre -> saisie
+		afficher saisie
+	Si effacer:
+		retirer un cran -> saisie
+		afficher saisie
+	Si operateur:
+		retient l'operateur
+		calculer result + saisie
+		vider saisie
+		afficher result + operateur
+	Si = :
+		calculer
+		afficher result
+
+
+maj du nombre (saisie, touch):
+
+Si deja 0 et qu on ajoute pas un .:
+	return chiffre
+Si . et qu il y a deja un .:
+	return saisie
+si on efface:
+	return saisie - 1 ou 0 si plus rien

@@ -8,9 +8,9 @@ from readchar import key
 def get_number() -> str:
     valids_input = {"0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "."}
     buffer: str = ""
-        
+
     buffer = "0"
-    print("0", end="", flush=True)
+    print(f"\r\033[K{buffer}", end="", flush=True)
 
     while True:
         touch: str = readchar.readkey()
