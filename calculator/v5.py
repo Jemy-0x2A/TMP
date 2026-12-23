@@ -1,11 +1,15 @@
 
 import readchar  # type: ignore
 from readchar import key
+from decimal import Decimal, InvalidOperation
 
 
 DIGITS = {"0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "."}
 OPERATORS = {"+", "-", "*", "/"}
+
+CLEAN_SCREEN = "\033[H\033[2J\033[3J"
 WIDTH = 16
+MAX_DECIMALS = 7
 
 
 def update_number(buffer: str, touch: str) -> str:
@@ -14,8 +18,14 @@ def update_number(buffer: str, touch: str) -> str:
 
         return "0" if not buffer else buffer
 
-    if touch == "." and "." in buffer:
+    if len(buffer) >= MAX_DECIMALS + 2:
         return buffer
+
+    if touch == ".":
+        if "." in buffer:
+            return buffer
+        if not buffer:
+            return "0."
 
     if buffer == "0" and touch != ".":
         return touch
@@ -23,39 +33,59 @@ def update_number(buffer: str, touch: str) -> str:
     return buffer + touch
 
 
-def calculate(a: float, operator: str, b: float) -> float:
-    if operator == "+":
-        return a + b
-    if operator == "-":
-        return a - b
-    if operator == "*":
-        return a * b
-    if operator == "/":
-        return a / b if b != 0 else 0.0
+def calculate(a: Decimal, operator: str, b: Decimal) -> tuple[Decimal, str]:
+    try:
+        if operator == "+":
+            return (a + b, "")
+        if operator == "-":
+            return (a - b, "")
+        if operator == "*":
+            return (a * b, "")
+        if operator == "/":
+            return (a / b, "")
+        return b, ""
+    except (ZeroDivisionError, InvalidOperation):
+        return Decimal(0), "ERROR"
 
-    return b
 
+def format_display(value: str | Decimal) -> str:
+    if isinstance(value, str):
+        return value
 
-def draw_screen(value: str | float, operator: str = "") -> None:
-    text = str(value)
+    if value == 0:
+        return "0"
+
+    norm = value.normalize()
+    text = f"{norm:f}"
+
+    if len(text) > MAX_DECIMALS + 2:
+        text = f"{norm:.8g}"
+        if "." in text and "e" not in text.lower():
+            text = text.rstrip("0").rstrip(".")
+
+    return text
+
+def display(value: str | Decimal, operator: str, error: str) -> None:
+    text = format_display(value)
+
+    print(CLEAN_SCREEN, end="", flush=True)
+
     print(f"┌{'─' * (WIDTH + 2)}┐")
     print(f"│ {text:>{WIDTH}} │")
     print(f"│ {operator:>{WIDTH}} │")
+    print(f"│ {error:<{WIDTH}} │")
     print(f"└{'─' * (WIDTH + 2)}┘")
-    print("q/Q: quit")
+    print("C: clear")
+    print("Q: quit")
 
 
-def render(value: str | float, operator: str = "") -> None:
-    print("\r\033[2K" + ("\033[A\r\033[2K" * 5), end="")
-    draw_screen(value, operator)
+def reset() -> tuple[str, Decimal, str, str]:
+    display("0", "", "")
+    return "0", Decimal(0), "", ""
 
 
 def calculator() -> None:
-    buffer: str = "0"
-    result: float = 0.0
-    operator: str = ""
-
-    draw_screen("0")
+    buffer, result, operator, error = reset()
 
     while True:
         touch: str = readchar.readkey()
@@ -64,25 +94,29 @@ def calculator() -> None:
         if touch in DIGITS or touch == key.BACKSPACE:
             buffer = update_number(buffer, touch)
 
-            render(buffer, operator)
+            display(buffer, operator, "")
 
         # - operators
         elif touch in OPERATORS:
             if buffer:
-                result = calculate(result, operator, float(buffer))
+                result, error = calculate(result, operator, Decimal(buffer))
                 buffer = ""
             operator = touch
 
-            render(result, operator)
+            display(result, operator, error)
 
         # - result
         elif touch in ("=", key.ENTER):
             if buffer:
-                result = calculate(result, operator, float(buffer))
+                result, error = calculate(result, operator, Decimal(buffer))
                 buffer = ""
             operator = ""
 
-            render(result, operator)
+            display(result, operator, error)
+
+        # - clear
+        elif touch in ("c", "C"):
+            buffer, result, operator, error = reset()
 
         # - quit
         elif touch in ("q", "Q"):
